@@ -16,8 +16,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#FFF8EE',
-        theme_color: '#FF7A59',
+        background_color: '#FFF0F6',
+        theme_color: '#FF8FC3',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -25,7 +25,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,webmanifest,woff2}'],
         navigateFallback: 'index.html'
       }
     })

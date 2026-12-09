@@ -1,3 +1,4 @@
+import '@fontsource-variable/fredoka';
 import './style.css';
 import { registerSW } from 'virtual:pwa-register';
 import { h, sleep, shuffle, sample, holdButton, confetti, toast, fmt } from './ui.js';
@@ -55,6 +56,7 @@ async function render() {
   if (!S.setupDone && route.name !== 'setup') { location.hash = '#/setup'; return; }
   if (cleanup) { try { cleanup(); } catch (e) { /* nada */ } cleanup = null; }
   stopAudio();
+  document.body.dataset.screen = route.name;
   const back = route.name === 'home' ? null : (['song'].includes(route.name) ? 'songs' : (['evidence', 'credits', 'guion'].includes(route.name) ? 'adult' : 'home'));
   const timer = ACTIVITIES.has(route.name) && S.sessionMin ? h('div', { class: 'timer' }) : null;
   session.el = timer; if (timer) paintTimer();
@@ -70,7 +72,7 @@ async function render() {
   if (ACTIVITIES.has(route.name) && S.tips) app.append(h('div', { class: 'adultbar noprint' }, '👀 Siempre con un adulto al lado. Conversen: espere, escuche y celebre cada intento.'));
 }
 
-const tipBox = key => S.tips && TIPS[key] ? h('div', { class: 'hint noprint' }, '💡 ', TIPS[key][Math.floor(Math.random() * TIPS[key].length)]) : null;
+const tipBox = key => S.tips && TIPS[key] ? h('details', { class: 'hint noprint' }, h('summary', {}, '💡 Para el adulto'), h('div', { class: 'body' }, TIPS[key][Math.floor(Math.random() * TIPS[key].length)])) : null;
 const gamePool = () => WORDS.filter(w => w.cat !== 'palabras');
 function pickWord(exclude = []) {
   const all = gamePool().filter(w => !exclude.includes(w.id));
@@ -231,7 +233,7 @@ SCREENS.song = async () => {
   });
   return h('div', { class: 'list' }, h('div', { class: 'bigcard', style: { gap: '4px' } }, h('div', { style: { fontSize: '4rem' } }, s.gesture), ...lines),
     h('div', { class: 'panel' }, h('h2', {}, '🙌 Gestos'), s.gestures),
-    h('div', { class: 'hint' }, 'Adulto: cante la línea y haga una pausa en el espacio punteado. Toque el espacio para mostrar la palabra. Celebre cualquier intento.'));
+    h('details', { class: 'hint' }, h('summary', {}, '💡 Para el adulto'), h('div', { class: 'body' }, 'Cante la línea y haga una pausa en el espacio punteado. Toque el espacio para mostrar la palabra. Celebre cualquier intento.')));
 };
 const S_ARG = () => route.arg;
 
