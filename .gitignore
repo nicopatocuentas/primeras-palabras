@@ -1,0 +1,7 @@
+node_modules
+dist
+tests/shots*
+tests/*.zip
+_assets_work
+*.zip
+*.log
