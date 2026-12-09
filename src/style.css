@@ -222,3 +222,14 @@ html, body { background: none; }
 .doors .door:nth-child(4n+3) { background: linear-gradient(180deg, #7FDCC4, #35B79A); }
 .doors .door:nth-child(4n+4) { background: linear-gradient(180deg, #FFD36B, #F2A93B); }
 .door .cover { font-size: 4rem; }
+
+.tile .big .tilepic { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.bubble { align-self: center; background: #fff; border: var(--frame); border-radius: 36px; padding: 10px 30px; font-size: 2.4rem; font-weight: 700; color: var(--brand-d); box-shadow: var(--card-shadow); min-width: 60%; text-align: center; }
+.bubble.pop { animation: pop .5s; }
+.choices.farm { gap: 12px; } .choices.farm .choice { flex: 0 0 calc(50% - 6px); aspect-ratio: 1 / 1.05; font-size: 1.15rem; }
+.choices.farm .choice.good { box-shadow: 0 0 0 6px var(--mint), var(--card-shadow); }
+
+.wait { background: transparent; }
+.tile .big { overflow: hidden; }
+
+body[data-screen='where'] .screen, body[data-screen='choose'] .screen, body[data-screen='sound'] .screen { justify-content: center; }

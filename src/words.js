@@ -1,6 +1,8 @@
-// Lista de 50 palabras. "stock" = hay foto libre incluida en la app; si no, se usa un dibujo (emoji).
+// Lista de 55 palabras. "stock" = hay foto libre incluida en la app; si no, se usa un dibujo (emoji).
 // Las fotos de la familia y las voces se agregan en el dispositivo (zona adultos).
-const STOCK = new Set(['agua','platano','manzana','zapato','pelota','peluche','biberon','cama','auto','telefono','luz','perro','gato','vaca','pollito','pato','pez','sol','luna','flor','pie','ojo','leche','galleta','mano','helado']);
+const STOCK = new Set(['agua','platano','manzana','zapato','pelota','peluche','biberon','cama','auto','telefono','luz','perro','gato','vaca','pollito','pato','pez','sol','luna','flor','pie','ojo','leche','galleta','mano','helado','mama','papa','abuelo','abuela','nina','mascota','boca','pan','taza','cuchara','globo','hola','nana','nam','ay','gracias','libro','nariz','guagua','oveja','cerdo','gallina','caballo','gallo']);
+// Palabras abstractas sin foto libre adecuada: tarjeta con la palabra escrita (sin dibujos).
+export const TEXT_CARD = new Set(['mas','ya','chao','upa','pum']);
 
 export const CATS = [
   { id: 'familia', name: 'Familia', icon: '👪' },
@@ -8,6 +10,7 @@ export const CATS = [
   { id: 'comida', name: 'Comida', icon: '🍎' },
   { id: 'casa', name: 'Casa y juguetes', icon: '🧸' },
   { id: 'animales', name: 'Animales', icon: '🐶' },
+  { id: 'granja', name: 'Granja', icon: '🐮' },
   { id: 'naturaleza', name: 'Naturaleza', icon: '🌞' },
   { id: 'palabras', name: 'Palabritas', icon: '💬' }
 ];
@@ -24,6 +27,7 @@ const RAW = [
   ['auto', 'Auto', 'casa'], ['telefono', 'Teléfono', 'casa'], ['globo', 'Globo', 'casa'], ['luz', 'Luz', 'casa'],
   ['perro', 'Perro', 'animales'], ['gato', 'Gato', 'animales'], ['vaca', 'Vaca', 'animales'], ['pollito', 'Pollito', 'animales'],
   ['pato', 'Pato', 'animales'], ['pez', 'Pez', 'animales'],
+  ['oveja', 'Oveja', 'granja'], ['cerdo', 'Cerdo', 'granja'], ['gallina', 'Gallina', 'granja'], ['caballo', 'Caballo', 'granja'], ['gallo', 'Gallo', 'granja'],
   ['sol', 'Sol', 'naturaleza'], ['luna', 'Luna', 'naturaleza'], ['flor', 'Flor', 'naturaleza'],
   ['mas', 'Más', 'palabras'], ['ya', 'Ya', 'palabras'], ['chao', 'Chao', 'palabras'], ['hola', 'Hola', 'palabras'],
   ['upa', 'Upa', 'palabras'], ['nana', 'Nana', 'palabras'], ['nam', 'Ñam', 'palabras'], ['pum', 'Pum', 'palabras'],
@@ -45,7 +49,7 @@ export const PHRASES = [
 ];
 
 // Artículo para las preguntas («¿Dónde está la flor?»). Los nombres propios y mamá/papá van sin artículo.
-const FEM = new Set(['abuela','guagua','mano','nariz','boca','leche','manzana','galleta','mamadera','biberon','taza','cuchara','cama','luz','vaca','luna','flor','pelota']);
+const FEM = new Set(['oveja','gallina','abuela','guagua','mano','nariz','boca','leche','manzana','galleta','mamadera','biberon','taza','cuchara','cama','luz','vaca','luna','flor','pelota']);
 const NOART = new Set(['mama', 'papa', 'nina', 'mascota']);
 export function withArticle(w, settings) {
   const l = labelOf(w, settings);

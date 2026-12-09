@@ -6,12 +6,12 @@ import { getSettings, saveSettings, askPersistent, wipeAll, logAdd, logAll, logD
 import { WORDS, WORD_BY_ID, CATS, PHRASES, labelOf, withArticle } from './words.js';
 import { imageFor, hasFamilyPhoto, addPhoto, removePhotos, say, stopAudio, hasClip, saveClip, deleteClip, startRecording } from './media.js';
 import { exportPack, importPack, downloadBlob } from './pack.js';
-import { SONGS, TIPS, EVIDENCE, DISCLAIMER } from './content.js';
+import { SONGS, TIPS, EVIDENCE, DISCLAIMER, FARM } from './content.js';
 
 registerSW({ immediate: true });
 const app = document.getElementById('app');
 let S;
-const ACTIVITIES = new Set(['cards', 'where', 'doors', 'choose', 'songs', 'song']);
+const ACTIVITIES = new Set(['cards', 'where', 'doors', 'choose', 'farm', 'sound', 'songs', 'song']);
 const session = { elapsed: 0, ended: false, el: null };
 let route = { name: 'home', arg: null };
 let cleanup = null;
@@ -47,7 +47,7 @@ function parse() {
 }
 window.addEventListener('hashchange', render);
 
-const TITLES = { home: 'Primeras palabras', cards: 'Tarjetas', where: '¿Dónde está?', doors: 'Toca y descubre', choose: '¿Cuál quieres?', songs: 'Canciones con gestos', song: 'Canción',
+const TITLES = { home: 'Primeras palabras', cards: 'Tarjetas', where: '¿Dónde está?', doors: 'Toca y descubre', choose: '¿Cuál quieres?', farm: 'Granja', sound: '¿Quién hace así?', songs: 'Canciones con gestos', song: 'Canción',
   log: 'Registro de palabras', adult: 'Zona de adultos', evidence: 'Evidencia', credits: 'Créditos', guion: 'Lista para grabar', setup: 'Bienvenidos' };
 
 async function render() {
@@ -82,7 +82,7 @@ function pickWord(exclude = []) {
 }
 const lab = id => labelOf(WORD_BY_ID[id], S);
 
-function picImg(im, extra = '') { return h('img', { src: im.src, alt: '', class: (im.emoji ? 'emoji ' : '') + extra, draggable: 'false' }); }
+function picImg(im, extra = '') { return h('img', { src: im.src, alt: '', class: ((im.emoji || im.textcard) ? 'emoji ' : '') + extra, draggable: 'false' }); }
 
 /* ---------- pantallas ---------- */
 const SCREENS = {};
@@ -90,18 +90,20 @@ const SCREENS = {};
 SCREENS.home = async () => {
   const name = S.childName;
   const tiles = [
-    ['cards', '🃏', 'Tarjetas', 'Ver y escuchar', 'c1'],
-    ['where', '🔍', '¿Dónde está?', 'Buscar y apuntar', 'c2'],
-    ['doors', '🚪', 'Toca y descubre', 'Abrir puertas', 'c3'],
-    ['choose', '🤔', '¿Cuál quieres?', 'Elegir entre dos', 'c4'],
-    ['songs', '🎵', 'Canciones', 'Con gestos', 'c5']
+    ['cards', 'FOTO:manzana', 'Tarjetas', 'Ver y escuchar', 'c1'],
+    ['where', 'FOTO:ojo', '¿Dónde está?', 'Buscar y apuntar', 'c2'],
+    ['doors', 'FOTO:flor', 'Toca y descubre', 'Abrir puertas', 'c3'],
+    ['choose', 'FOTO:galleta', '¿Cuál quieres?', 'Elegir entre dos', 'c4'],
+    ['farm', 'FOTO:vaca', 'Granja', 'Escuchar animales', 'c2'],
+    ['sound', 'FOTO:caballo', '¿Quién hace así?', 'Adivinar el sonido', 'c1'],
+    ['songs', 'FOTO:pollito', 'Canciones', 'Con gestos', 'c5']
   ];
   return h('div', {},
     h('div', { class: 'hello' }, name ? `¡Hola, ${name}!` : '¡Hola!'),
     h('p', { class: 'sub' }, 'Jueguen juntos. Un adulto siempre al lado.'),
     h('div', { class: 'home' }, tiles.map(([r, e, t, s, c]) =>
       h('button', { class: 'tile ' + c, onclick: () => { if (ACTIVITIES.has(r) && session.ended) return endSession(); go(r); } },
-        h('span', { class: 'big' }, e), t, h('small', {}, s)))),
+        h('span', { class: 'big' }, e.startsWith('FOTO:') ? h('img', { src: `./stock/${e.slice(5)}.jpg`, alt: '', class: 'tilepic' }) : e), t, h('small', {}, s)))),
     h('div', { class: 'row', style: { justifyContent: 'center', marginTop: '14px' } }, h('button', { class: 'btn ghost small', onclick: () => go('log') }, '📝 Registro de palabras (adultos)')),
     h('p', { class: 'note', style: { textAlign: 'center' } }, 'Sin anuncios. Las fotos y voces se quedan en este dispositivo.'));
 };
@@ -202,13 +204,62 @@ SCREENS.choose = async () => {
       const t = e.currentTarget; t.classList.add('good'); confetti(host); await say([w.id]); await sleep(500); await say(['bien']); status.textContent = `Eligió ${labelOf(w, S)}. Diga: «¡${labelOf(w, S)}! ¿Quieres más?»`;
     } }, picImg(im), labelOf(w, S));
     const pair = shuffle([[a, ia], [b, ib]]);
-    host.replaceChildren(h('div', { class: 'prompt' }, `¿${withArticle(pair[0][0], S).replace(/^(el|la) /,'')} o ${withArticle(pair[1][0], S).replace(/^(el|la) /,'')}?`),
+    host.replaceChildren(h('div', { class: 'prompt' }, `¿${labelOf(pair[0][0], S)} o ${['nina', 'mascota'].includes(pair[1][0].id) ? labelOf(pair[1][0], S) : labelOf(pair[1][0], S).toLowerCase()}?`),
       h('div', { class: 'choices' }, pair.map(([w, im]) => mk(w, im))), waitBox, status,
       h('div', { class: 'row noprint', style: { justifyContent: 'center' } },
         h('button', { class: 'btn', onclick: async () => {
           waitBar.style.transition = 'none'; waitBar.style.width = '0'; await say([pair[0][0].id, 'o', pair[1][0].id]);
           status.textContent = 'Esperen… (5 a 10 segundos). Apuntar o mirar también vale.'; waitBar.style.transition = 'width 7s linear'; waitBar.style.width = '100%';
         } }, '🔊 Preguntar'), h('button', { class: 'btn ghost', onclick: next }, 'Otras dos')), tipBox('elegir'));
+  }
+  await next();
+  return host;
+};
+
+
+/* Granja: tocar al animal y escuchar su sonido real */
+let farmAudio = null;
+function playFarm(id) {
+  return new Promise(res => {
+    try { if (farmAudio) farmAudio.pause(); } catch (e) { /* nada */ }
+    const a = new Audio(`./farm/${id}.mp3`); farmAudio = a; a.onended = res; a.onerror = res; a.play().catch(res);
+  });
+}
+SCREENS.farm = async () => {
+  cleanup = () => { try { if (farmAudio) farmAudio.pause(); } catch (e) { /* nada */ } };
+  const imgs = await Promise.all(FARM.map(a => imageFor(a.id, 'first')));
+  const bubble = h('div', { class: 'bubble' }, '¡Toque un animal!');
+  let busy = false;
+  const grid = h('div', { class: 'choices farm' }, FARM.map((a, i) => h('button', { class: 'choice', onclick: async (e) => {
+    if (busy) return; busy = true; const el = e.currentTarget; el.classList.add('good');
+    bubble.textContent = a.say; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+    await say([a.id]); await playFarm(a.id); el.classList.remove('good'); busy = false;
+  } }, picImg(imgs[i]), labelOf(WORD_BY_ID[a.id], S))));
+  return h('div', { style: { display: 'contents' } }, bubble, grid, tipBox('granja'));
+};
+
+/* ¿Quién hace así? Suena el animal y se elige entre dos */
+SCREENS.sound = async () => {
+  cleanup = () => { try { if (farmAudio) farmAudio.pause(); } catch (e) { /* nada */ } };
+  const host = h('div', { style: { display: 'contents' } });
+  async function next() {
+    const [a, b] = sample(FARM, 2); const [ia, ib] = await Promise.all([imageFor(a.id, 'first'), imageFor(b.id, 'first')]);
+    const status = h('div', { class: 'note', style: { textAlign: 'center' } }, 'Adulto: toque «Escuchar», espere sin hablar 5 a 10 segundos. Mirar o apuntar también vale.');
+    const waitBar = h('i'); const waitBox = h('div', { class: 'wait noprint' }, waitBar);
+    const mk = (an, im) => h('button', { class: 'choice', onclick: async (e) => {
+      const t = e.currentTarget;
+      if (an.id === a.id) { t.classList.add('good'); confetti(host); await say([an.id]); await playFarm(an.id); status.textContent = `${an.say} Es ${withArticle(WORD_BY_ID[an.id], S)}. Diga: «¡${an.say.replace(/[¡!]/g, '')}! ¿Lo hacemos juntos?»`; }
+      else { t.classList.add('shake'); setTimeout(() => t.classList.remove('shake'), 500); status.textContent = `Ese hace ${an.say} Escuchemos otra vez.`; }
+    } }, picImg(im), labelOf(WORD_BY_ID[an.id], S));
+    const pair = shuffle([[a, ia], [b, ib]]);
+    host.replaceChildren(h('div', { class: 'prompt' }, '¿Quién hace así? 👂'),
+      h('div', { class: 'choices' }, pair.map(([an, im]) => mk(an, im))), waitBox, status,
+      h('div', { class: 'row noprint', style: { justifyContent: 'center' } },
+        h('button', { class: 'btn', onclick: async () => {
+          waitBar.style.transition = 'none'; waitBar.style.width = '0'; await playFarm(a.id);
+          waitBar.style.transition = 'width 7s linear'; waitBar.style.width = '100%';
+        } }, '🔊 Escuchar'), h('button', { class: 'btn ghost', onclick: next }, 'Otro animal')), tipBox('sonido'));
+    setTimeout(() => playFarm(a.id), 400);
   }
   await next();
   return host;

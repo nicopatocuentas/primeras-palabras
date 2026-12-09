@@ -17,7 +17,22 @@ export const SONGS = [
 ];
 
 // Consejos breves (adultos). Cada uno cita su fuente.
+// Animales de granja: id de la palabra, sonido que hace (lo que dice el adulto) y archivo de audio real en /farm.
+export const FARM = [
+  { id: 'vaca', say: '¡Muuu!' }, { id: 'oveja', say: '¡Beee!' }, { id: 'cerdo', say: '¡Oinc, oinc!' }, { id: 'gallina', say: '¡Coc, coc, coc!' },
+  { id: 'pato', say: '¡Cuac, cuac!' }, { id: 'caballo', say: '¡Iiiijiii!' }, { id: 'gato', say: '¡Miau!' }, { id: 'perro', say: '¡Guau, guau!' },
+  { id: 'pollito', say: '¡Pío, pío!' }, { id: 'gallo', say: '¡Quiquiriquí!' }
+];
+
 export const TIPS = {
+  granja: [
+    'Haga usted el sonido primero («¡muuu!») y espere unos segundos antes de tocar al animal: ella puede imitarlo o mirarlo. (Pausa expectante, Hanen)',
+    'Los sonidos de animales son fáciles de imitar. Acepte «uuu», «mmm» o un gesto como respuesta y expándalo: «¡Sí, la vaca! Muuu, la vaca grande». (ASHA; Suttora y cols., 2021)'
+  ],
+  sonido: [
+    'Antes de dar la respuesta, espere 5 a 10 segundos. Si mira, apunta o imita el sonido, ¡cuenta! Usted nombra al animal. (Hanen)',
+    'Si se equivoca, no corrija: repita el sonido y muestre al animal con entusiasmo.'
+  ],
   tarjetas: [
     'Muestre la tarjeta, diga la palabra con ganas y espere. No le pida que la repita. (Hanen, «Observar, esperar y escuchar»)',
     'Si ella dice algo parecido, repita bien dicho y agregue una palabra: «aua» → «¡agua! agua fría». (ASHA; Suttora y cols., 2021)',

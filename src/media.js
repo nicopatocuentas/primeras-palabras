@@ -1,6 +1,6 @@
 // Imágenes (foto de la familia > foto libre incluida > dibujo) y audio (voz grabada > voz del teléfono).
 import { blobGet, blobPut, blobKeys, blobDel, getSettings } from './db.js';
-import { WORD_BY_ID, PHRASES, labelOf } from './words.js';
+import { WORD_BY_ID, PHRASES, labelOf, TEXT_CARD } from './words.js';
 
 const urlCache = new Map();
 function urlFor(key, b) {
@@ -25,6 +25,7 @@ export async function imageFor(id, pick = 'random') {
   }
   const w = WORD_BY_ID[id];
   if (w && w.stock) return { src: `./stock/${id}.jpg`, family: false };
+  if (TEXT_CARD.has(id)) return { src: `./cards/${id}.svg`, family: false, textcard: true };
   return { src: `./emoji/${id}.svg`, family: false, emoji: true };
 }
 
